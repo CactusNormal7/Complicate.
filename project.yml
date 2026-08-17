@@ -1,0 +1,207 @@
+name: Complicate
+options:
+  bundleIdPrefix: com.complicate
+  createIntermediateGroups: true
+  groupSortPosition: top
+  deploymentTarget:
+    iOS: "17.0"
+    watchOS: "10.0"
+  defaultConfig: Debug
+
+configs:
+  Debug: debug
+  Release: release
+
+settings:
+  base:
+    SWIFT_VERSION: "5.9"
+    MARKETING_VERSION: "1.0.0"
+    CURRENT_PROJECT_VERSION: "1"
+    # Signing team is intentionally not set here — pick it per target in Xcode
+    # under Signing & Capabilities, so the file stays free of account details.
+    CODE_SIGN_STYLE: Automatic
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+    SWIFT_STRICT_CONCURRENCY: minimal
+    SWIFT_EMIT_LOC_STRINGS: YES
+    APP_GROUP_IDENTIFIER: group.com.complicate.shared
+
+fileGroups:
+  - README.md
+  - project.yml
+  - Scripts
+
+# ---------------------------------------------------------------------------
+# Shared source sets.
+#
+# The design/domain layer is compiled directly into every target rather than
+# shipped as a framework: it keeps the widget extension's binary small (no
+# dynamic framework to load before the first timeline entry is rendered) and
+# avoids maintaining one framework target per platform.
+# ---------------------------------------------------------------------------
+targetTemplates:
+  SharedCode:
+    sources:
+      - path: Sources/ComplicateKit
+      - path: Sources/ComplicateUI
+      - path: Sources/ComplicateIntents
+
+targets:
+  # -------------------------------------------------------------------------
+  # iPhone companion app: permissions, metric catalogue, complication designer.
+  # -------------------------------------------------------------------------
+  Complicate:
+    type: application
+    platform: iOS
+    templates: [SharedCode]
+    sources:
+      - path: Apps/iOS/Sources
+      - path: Apps/iOS/Resources
+    dependencies:
+      - target: ComplicateWatch
+        embed: true
+      - target: ComplicateScreenTimeReport
+        embed: true
+      - sdk: HealthKit.framework
+      - sdk: EventKit.framework
+      - sdk: WeatherKit.framework
+        weak: true
+      - sdk: CoreLocation.framework
+      - sdk: WatchConnectivity.framework
+      - sdk: WidgetKit.framework
+      - sdk: AppIntents.framework
+      - sdk: BackgroundTasks.framework
+      - sdk: DeviceActivity.framework
+      - sdk: FamilyControls.framework
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.complicate.app
+        INFOPLIST_FILE: Apps/iOS/Resources/Info.plist
+        CODE_SIGN_ENTITLEMENTS: Apps/iOS/Resources/Complicate.entitlements
+        TARGETED_DEVICE_FAMILY: "1,2"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        SUPPORTS_MACCATALYST: NO
+
+  # -------------------------------------------------------------------------
+  # watchOS app: single-target (watchOS 9+) layout, hosts the widget extension.
+  # -------------------------------------------------------------------------
+  ComplicateWatch:
+    type: application
+    platform: watchOS
+    templates: [SharedCode]
+    sources:
+      - path: Apps/Watch/Sources
+      - path: Apps/Watch/Resources
+    dependencies:
+      - target: ComplicateWatchWidgets
+        embed: true
+      - sdk: HealthKit.framework
+      - sdk: WatchConnectivity.framework
+      - sdk: WidgetKit.framework
+      - sdk: CoreLocation.framework
+      - sdk: EventKit.framework
+      - sdk: AppIntents.framework
+      - sdk: WeatherKit.framework
+        weak: true
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.complicate.app.watchkitapp
+        INFOPLIST_FILE: Apps/Watch/Resources/Info.plist
+        CODE_SIGN_ENTITLEMENTS: Apps/Watch/Resources/ComplicateWatch.entitlements
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        WATCHOS_DEPLOYMENT_TARGET: "10.0"
+        SKIP_INSTALL: YES
+
+  # -------------------------------------------------------------------------
+  # The complications themselves.
+  # -------------------------------------------------------------------------
+  ComplicateWatchWidgets:
+    type: app-extension
+    platform: watchOS
+    templates: [SharedCode]
+    sources:
+      - path: Extensions/WatchWidgets/Sources
+      - path: Extensions/WatchWidgets/Resources
+    dependencies:
+      - sdk: WidgetKit.framework
+      - sdk: SwiftUI.framework
+      - sdk: AppIntents.framework
+      - sdk: HealthKit.framework
+      - sdk: EventKit.framework
+      - sdk: CoreLocation.framework
+      - sdk: WatchConnectivity.framework
+      - sdk: WeatherKit.framework
+        weak: true
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.complicate.app.watchkitapp.widgets
+        INFOPLIST_FILE: Extensions/WatchWidgets/Resources/Info.plist
+        CODE_SIGN_ENTITLEMENTS: Extensions/WatchWidgets/Resources/ComplicateWatchWidgets.entitlements
+        WATCHOS_DEPLOYMENT_TARGET: "10.0"
+        SKIP_INSTALL: YES
+
+  # -------------------------------------------------------------------------
+  # DeviceActivityReport extension: the only place Screen Time totals are
+  # legible. It writes aggregates into the shared App Group container.
+  # -------------------------------------------------------------------------
+  ComplicateScreenTimeReport:
+    type: app-extension
+    platform: iOS
+    # Deliberately *not* the SharedCode template. This extension runs in the
+    # Screen Time sandbox with no network and a tight memory ceiling; pulling in
+    # WidgetKit, HealthKit and WatchConnectivity would link frameworks it can
+    # never use. It needs exactly enough of the shared layer to describe a report
+    # and write it to the App Group.
+    sources:
+      - path: Extensions/ScreenTimeReport/Sources
+      - path: Extensions/ScreenTimeReport/Resources
+      - path: Sources/ComplicateKit/Store/ScreenTimeReport.swift
+      - path: Sources/ComplicateKit/Store/SharedStore.swift
+      - path: Sources/ComplicateKit/Store/MetricSnapshot.swift
+      - path: Sources/ComplicateKit/Model/MetricKind.swift
+      - path: Sources/ComplicateKit/Model/MetricCatalog.swift
+      - path: Sources/ComplicateKit/Model/MetricValue.swift
+    dependencies:
+      - sdk: DeviceActivity.framework
+      - sdk: FamilyControls.framework
+      - sdk: SwiftUI.framework
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.complicate.app.screentimereport
+        INFOPLIST_FILE: Extensions/ScreenTimeReport/Resources/Info.plist
+        CODE_SIGN_ENTITLEMENTS: Extensions/ScreenTimeReport/Resources/ComplicateScreenTimeReport.entitlements
+
+  # -------------------------------------------------------------------------
+  # Tests reach the shared layer through `@testable import Complicate` rather
+  # than by compiling the sources a second time — two copies of the same types
+  # in one process is a whole class of confusing failures.
+  ComplicateKitTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: Tests/ComplicateKitTests
+    dependencies:
+      - target: Complicate
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.complicate.app.tests
+        GENERATE_INFOPLIST_FILE: YES
+
+schemes:
+  Complicate:
+    build:
+      targets:
+        Complicate: all
+    run:
+      config: Debug
+    test:
+      config: Debug
+      targets:
+        - ComplicateKitTests
+    archive:
+      config: Release
+  ComplicateWatch:
+    build:
+      targets:
+        ComplicateWatch: all
+    run:
+      config: Debug

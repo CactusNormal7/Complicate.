@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>fr_FR</string>
+	<key>CFBundleDisplayName</key>
+	<string>Complicate</string>
+	<key>CFBundleExecutable</key>
+	<string>$(EXECUTABLE_NAME)</string>
+	<key>CFBundleIdentifier</key>
+	<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+	<key>CFBundleName</key>
+	<string>$(PRODUCT_NAME)</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleShortVersionString</key>
+	<string>$(MARKETING_VERSION)</string>
+	<key>CFBundleVersion</key>
+	<string>$(CURRENT_PROJECT_VERSION)</string>
+	<key>LSRequiresIPhoneOS</key>
+	<true/>
+	<key>UILaunchScreen</key>
+	<dict/>
+	<key>UISupportedInterfaceOrientations</key>
+	<array>
+		<string>UIInterfaceOrientationPortrait</string>
+	</array>
+
+	<!-- Permission strings. Each one names the metrics it unlocks: a vague
+	     purpose string is the most common reason Health access gets denied. -->
+	<key>NSHealthShareUsageDescription</key>
+	<string>Complicate lit vos données de santé (pas, distance, étages, fréquence cardiaque, VFC, sommeil, SpO2, température du poignet) pour les afficher sur vos complications. Ces données ne quittent jamais vos appareils.</string>
+	<key>NSHealthUpdateUsageDescription</key>
+	<string>Complicate n'écrit aucune donnée dans Santé.</string>
+	<key>NSCalendarsFullAccessUsageDescription</key>
+	<string>Complicate lit votre prochain événement pour afficher un compte à rebours sur votre cadran.</string>
+	<key>NSRemindersFullAccessUsageDescription</key>
+	<string>Complicate compte vos rappels restants pour aujourd'hui.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Complicate utilise votre position approximative pour afficher la qualité de l'air et l'indice UV de votre secteur.</string>
+	<key>NSFamilyControlsUsageDescription</key>
+	<string>Complicate lit vos totaux de Temps d'écran (durée, notifications, app la plus utilisée) pour les afficher sur vos complications.</string>
+
+	<!-- WeatherKit (UV index) requires the capability on the App ID as well. -->
+	<key>NSUserActivityTypes</key>
+	<array/>
+
+	<key>BGTaskSchedulerPermittedIdentifiers</key>
+	<array>
+		<string>com.complicate.app.refresh</string>
+	</array>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>fetch</string>
+		<string>processing</string>
+	</array>
+	<key>WKCompanionAppBundleIdentifier</key>
+	<string>com.complicate.app</string>
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
+</dict>
+</plist>

@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>fr_FR</string>
+	<key>CFBundleDisplayName</key>
+	<string>Complicate</string>
+	<key>CFBundleExecutable</key>
+	<string>$(EXECUTABLE_NAME)</string>
+	<key>CFBundleIdentifier</key>
+	<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+	<key>CFBundleName</key>
+	<string>$(PRODUCT_NAME)</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleShortVersionString</key>
+	<string>$(MARKETING_VERSION)</string>
+	<key>CFBundleVersion</key>
+	<string>$(CURRENT_PROJECT_VERSION)</string>
+
+	<!-- Single-target watchOS app (watchOS 9+). Without this the app is treated
+	     as a legacy WatchKit app and the widget extension will not load. -->
+	<key>WKApplication</key>
+	<true/>
+	<key>WKCompanionAppBundleIdentifier</key>
+	<string>com.complicate.app</string>
+	<key>WKWatchOnly</key>
+	<false/>
+
+	<!-- Required for scheduleBackgroundRefresh to be granted. -->
+	<key>WKBackgroundModes</key>
+	<array>
+		<string>remote-notification</string>
+	</array>
+	<key>WKRunsIndependentlyOfCompanionApp</key>
+	<true/>
+
+	<key>NSHealthShareUsageDescription</key>
+	<string>Complicate lit vos données de santé pour les afficher sur vos complications. Ces données ne quittent jamais vos appareils.</string>
+	<key>NSHealthUpdateUsageDescription</key>
+	<string>Complicate n'écrit aucune donnée dans Santé.</string>
+	<key>NSCalendarsFullAccessUsageDescription</key>
+	<string>Complicate lit votre prochain événement pour afficher un compte à rebours sur votre cadran.</string>
+	<key>NSRemindersFullAccessUsageDescription</key>
+	<string>Complicate compte vos rappels restants pour aujourd'hui.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Complicate utilise votre position approximative pour la qualité de l'air et l'indice UV.</string>
+</dict>
+</plist>
